@@ -1,0 +1,8 @@
+# 飞牛影视巡影自动转存扩展 bundle patch.
+#
+# One host row registers the settings routes, the model-facing tools, and the
+# bundled skill. The browser settings page is discovered from package.json
+# `dsh.client` and is rendered on this bundle's Plugin Manager detail page.
+- insert:
+    - id: fnos-xunying-autosave
+      name: dsh-fnos-xunying-autosave
