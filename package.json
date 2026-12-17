@@ -1,0 +1,59 @@
+{
+  "name": "dsh-fnos-xunying-autosave",
+  "version": "0.2.0",
+  "private": true,
+  "description": "飞牛影视巡影自动转存扩展：在巡影搜索/获取作品，刷新飞牛远程挂载，扫描飞牛影视媒体库并验证入库。",
+  "license": "MIT",
+  "author": "dsh-fnos-xunying-autosave contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/moyull233/dsh-fnos-xunying-autosave.git"
+  },
+  "homepage": "https://github.com/moyull233/dsh-fnos-xunying-autosave#readme",
+  "bugs": {
+    "url": "https://github.com/moyull233/dsh-fnos-xunying-autosave/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "fnos",
+    "mediary-scout",
+    "xunying",
+    "quark"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "locale/*.json",
+    "icon.svg",
+    "skill",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3",
+    "node": ">=22.18"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}
