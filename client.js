@@ -549,7 +549,7 @@ window.__ModuleLoader__.load({
               { label: translate('defaultSeasonMode') },
               h('select', {
                 style: styles.input,
-                value: form.defaultSeasonMode ?? 'first',
+                value: form.defaultSeasonMode ?? 'ask',
                 onChange: update('defaultSeasonMode'),
               },
               h('option', { value: 'first' }, translate('seasonFirst')),
