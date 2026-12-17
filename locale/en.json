@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "fnOS Video × Mediary Scout auto-save",
+    "description": "Search and acquire titles in Mediary Scout, refresh the fnOS remote mount, scan the fnOS Video library, and verify delivery. Open this extension under Settings → Plugins → Installed to configure the NAS and Mediary Scout."
+  }
+}
