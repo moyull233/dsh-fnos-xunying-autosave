@@ -19,8 +19,15 @@ window.__ModuleLoader__.load({
       nasPassword: ['管理员密码', 'Administrator password'],
       nasPasswordSaved: ['已保存，留空保持不变', 'Saved; leave blank to keep it'],
       nasPasswordEmpty: ['请输入管理员密码', 'Enter the administrator password'],
+      nasPasswordHint: [
+        '就是飞牛 NAS 管理员登录密码；飞牛影视也用同一个密码，没有单独的“影视密码”',
+        'The fnOS NAS administrator login password. fnOS Video uses the same password; there is no separate video password.',
+      ],
       mediaBaseUrl: ['飞牛影视地址', 'fnOS Video address'],
-      mediaBaseUrlHint: ['留空自动使用 NAS 地址 + /v', 'Leave blank to use the NAS address + /v'],
+      mediaBaseUrlHint: [
+        '留空自动使用 NAS 地址 + /v；飞牛影视使用同一个管理员账号和密码登录',
+        'Leave blank to use the NAS address + /v; fnOS Video logs in with the same administrator account and password',
+      ],
       remoteMountPath: ['夸克远程挂载路径', 'Quark remote mount path'],
       remoteMountPathHint: ['例如 /vol02/your-mount-folder', 'For example /vol02/your-mount-folder'],
       mediaLibraryName: ['飞牛影视媒体库', 'fnOS Video library'],
@@ -53,7 +60,10 @@ window.__ModuleLoader__.load({
       secretsSaved: ['已保存', 'Saved'],
       secretsNotSet: ['未设置', 'Not set'],
       retry: ['重试', 'Retry'],
-      hiddenNote: ['连接测试不会保存设置；保存后才会生效。', 'Testing does not save settings; click Save to apply them.'],
+      hiddenNote: [
+        '测试连接不会保存设置；保存后才会生效。测试里“飞牛影视登录成功”就表示已经能访问飞牛影视，不需要单独的影视密码或触发指令。',
+        'Testing does not save settings; click Save to apply them. A “fnOS Video login succeeded” check means the video service is already accessible; no separate video password or trigger command is needed.',
+      ],
     };
 
     function buildDictionary() {
@@ -438,6 +448,7 @@ window.__ModuleLoader__.load({
               Field,
               {
                 label: translate('nasPassword'),
+                hint: translate('nasPasswordHint'),
                 badge: h(SecretBadge, { configured: passwordConfigured, t: translate }),
               },
               h('input', {
