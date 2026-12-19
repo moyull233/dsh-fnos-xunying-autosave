@@ -1,6 +1,6 @@
 {
   "name": "dsh-fnos-xunying-autosave",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "飞牛影视巡影自动转存扩展：在巡影搜索/获取作品，刷新飞牛远程挂载，扫描飞牛影视媒体库并验证入库。",
   "license": "MIT",

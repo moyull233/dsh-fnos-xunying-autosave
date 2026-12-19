@@ -3,6 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const h = React.createElement;
+    const drives = [['quark','夸克网盘','Quark'],['uc','UC 网盘','UC'],['115','115 网盘','115'],['123','123 云盘','123'],['guangya','光鸭云盘','Guangya'],['tianyi','天翼云盘','Tianyi']];
     const NS = 'fnosXunyingAutosave';
     const PLUGIN_KEY = 'dsh-fnos-xunying-autosave';
 
@@ -28,10 +29,18 @@ window.__ModuleLoader__.load({
         '留空自动使用 NAS 地址 + /v；飞牛影视使用同一个管理员账号和密码登录',
         'Leave blank to use the NAS address + /v; fnOS Video logs in with the same administrator account and password',
       ],
-      remoteMountPath: ['夸克远程挂载路径', 'Quark remote mount path'],
+      remoteMountPath: ['远程挂载路径', 'Remote mount path'],
       remoteMountPathHint: ['例如 /vol02/your-mount-folder', 'For example /vol02/your-mount-folder'],
       mediaLibraryName: ['飞牛影视媒体库', 'fnOS Video library'],
-      mediaLibraryNameHint: ['例如 夸克；留空按路径自动匹配', 'For example 夸克; leave blank to match by path'],
+      mediaLibraryNameHint: ['例如 电影；留空按路径自动匹配', 'For example Movies; leave blank to match by path'],
+      platform: ['网盘平台', 'Cloud drive'], choose: ['请选择平台', 'Choose a drive'],
+      advanced: ['高级设置','Advanced'], full: ['已添加全部平台', 'All platforms added'],
+      rule: ['最多 6 个监控点，可先新增再选择平台。空行请补选平台或删除。停用仍保留平台，删除后可重新添加。','Add up to six monitors. Choose a drive for each blank row or remove it. Disabled drives stay reserved.'],
+      points: ['远程挂载监控点', 'Remote mount monitors'],
+      enabled: ['启用', 'Enabled'], add: ['＋ 新增监控点', 'Add monitor'], remove: ['删除', 'Remove'],
+      storageId: ['巡影存储编号（可选）', 'Scout storage ID (optional)'],
+      storageIdHint: ['填写后按编号定位网盘；留空时通过作品目录查找。', 'Match by storage ID or leave blank to locate the title folder.'],
+      defaultStorage: ['默认转存的巡影存储编号（可选）', 'Default Scout storage ID (optional)'],
       sectionXunying: ['巡影（Mediary Scout）', 'Mediary Scout'],
       xunyingBaseUrl: ['巡影地址', 'Mediary Scout address'],
       xunyingBaseUrlHint: ['例如 http://192.168.1.10:3000', 'For example http://192.168.1.10:3000'],
@@ -41,7 +50,7 @@ window.__ModuleLoader__.load({
       xunyingRootFolder: ['巡影媒体根目录', 'Mediary Scout media root'],
       xunyingRootFolderHint: ['默认 Mediary Scout', 'Defaults to Mediary Scout'],
       sectionFlow: ['获取规则', 'Acquisition rules'],
-      defaultSeasonMode: ['未指定季数时', 'When no season is specified'],
+      defaultSeasonMode: ['未指定季数时（仅一季自动获取，多季或未知按下方规则）', 'When unspecified (single-season shows are automatic)'],
       seasonFirst: ['只获取第 1 季', 'Only season 1'],
       seasonAll: ['获取全部季', 'All seasons'],
       seasonAsk: ['先询问用户', 'Ask the user first'],
@@ -341,9 +350,15 @@ window.__ModuleLoader__.load({
         setForm((previous) => previous ? { ...previous, [field]: value } : previous);
       };
 
+      const points = form.monitorPoints?.length ? form.monitorPoints : [{ enabled: true, remoteMountPath: form.remoteMountPath,
+        mediaLibraryName: form.mediaLibraryName, xunyingRootFolder: form.xunyingRootFolder, storageId: form.xunyingStorageId }];
+      const available = drives.filter(([id]) => !points.some(p => p.platform === id));
+      const canAdd = available.length > 0 && points.length < drives.length;
+      const changePoints = monitorPoints => { setChecks([]); setMessage(''); setForm(prev => ({ ...prev, monitorPoints })); };
+      const patchPoint = (index, fields) => changePoints(points.map((p,i) => i === index ? { ...p, ...fields } : p));
       const settingsPayload = () => {
         const { nasPassword: _password, xunyingToken: _token, ...rest } = form;
-        return rest;
+        return { ...rest, monitorPoints: points };
       };
 
       const save = async () => {
@@ -473,34 +488,36 @@ window.__ModuleLoader__.load({
                 autoComplete: 'off',
               }),
             ),
-            h(
-              Field,
-              { label: translate('remoteMountPath'), hint: translate('remoteMountPathHint') },
-              h('input', {
-                style: styles.input,
-                type: 'text',
-                value: form.remoteMountPath ?? '',
-                onChange: update('remoteMountPath'),
-                placeholder: '/vol02/your-mount-folder',
-                spellCheck: false,
-                autoComplete: 'off',
-              }),
-            ),
-            h(
-              Field,
-              { label: translate('mediaLibraryName'), hint: translate('mediaLibraryNameHint') },
-              h('input', {
-                style: styles.input,
-                type: 'text',
-                value: form.mediaLibraryName ?? '',
-                onChange: update('mediaLibraryName'),
-                placeholder: '夸克',
-                spellCheck: false,
-                autoComplete: 'off',
-              }),
-            ),
           ),
         ),
+        h(Section, { title: `${translate('points')} · ${points.length}/${drives.length}` },
+          h('p', { style: styles.lead }, translate('rule')),
+          points.map((point, index) => {
+            const field = key => h(Field, { key, label: translate(key), hint: translate(key + 'Hint') },
+              h('input', { type: 'text', style: styles.input, value: point[key] || '', spellCheck: false,
+                onChange: e => patchPoint(index, { [key]: e.target.value }) }));
+            return h('div', { key: index, style: styles.section },
+              h('div', { style: styles.labelRow },
+                h('label', null, h('input', { type: 'checkbox', checked: point.enabled !== false,
+                  onChange: e => patchPoint(index, { enabled: e.target.checked }) }), ` ${translate('enabled')} #${index+1}`),
+                h('button', { type: 'button', style: styles.button, disabled: points.length === 1,
+                  onClick: () => changePoints(points.filter((_, i) => i !== index)) }, translate('remove'))),
+              h('div', { style: styles.grid },
+                h(Field, { label: translate('platform') },
+                  h('select', { style: styles.input, value: point.platform || '', onChange: e =>
+                    patchPoint(index, { platform: e.target.value, storageId: point.platform ? '' : point.storageId }) },
+                    h('option', { value: '', disabled: true }, translate('choose')),
+                    drives.filter(d => d[0] === point.platform || available.includes(d)).map(([id,zh,en]) =>
+                      h('option', { key: id, value: id }, translate('platform') === '网盘平台' ? zh : en)))),
+                field('remoteMountPath'), field('mediaLibraryName')),
+              h('details', null, h('summary', { style: { cursor: 'pointer' } }, translate('advanced')),
+                h('div', { style: { ...styles.grid, marginTop: 10 } }, field('xunyingRootFolder'), field('storageId'))));
+          }),
+          h('button', { type: 'button', disabled: !canAdd, style: canAdd ? styles.button : styles.buttonDisabled,
+            onClick: () => canAdd && changePoints([...points, { platform: '', enabled: true, xunyingRootFolder: 'Mediary Scout' }]) },
+            translate(canAdd ? 'add' : 'full')),
+          h('details', null, h('summary', { style: { cursor: 'pointer' } }, translate('advanced')),
+            h(Field, { label: translate('defaultStorage') }, h('input', { style: styles.input, value: form.xunyingStorageId || '', onChange: update('xunyingStorageId') })))),
         h(
           Section,
           { title: translate('sectionXunying') },
@@ -535,18 +552,7 @@ window.__ModuleLoader__.load({
                 autoComplete: 'off',
               }),
             ),
-            h(
-              Field,
-              { label: translate('xunyingRootFolder'), hint: translate('xunyingRootFolderHint') },
-              h('input', {
-                style: styles.input,
-                type: 'text',
-                value: form.xunyingRootFolder ?? '',
-                onChange: update('xunyingRootFolder'),
-                spellCheck: false,
-                autoComplete: 'off',
-              }),
-            ),
+
           ),
         ),
         h(
